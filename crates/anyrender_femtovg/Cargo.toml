@@ -1,0 +1,25 @@
+[package]
+name = "anyrender_femtovg"
+description = "femtovg backend for anyrender."
+version = "0.1.0"
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+categories.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+
+[features]
+log_frame_times = ["debug_timer/enable"]
+
+[dependencies]
+anyrender = { workspace = true }
+debug_timer = { workspace = true }
+kurbo = { workspace = true }
+peniko = { workspace = true }
+wgpu = { workspace = true }
+wgpu_context = { workspace = true }
+femtovg = {version = "0.25.1", features=["wgpu"]}
+pollster = { workspace=true }
+rustc-hash = { workspace = true }
