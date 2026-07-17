@@ -3,7 +3,7 @@ use std::{ffi::CString, num::NonZeroU32, sync::Arc};
 use glutin::display::DisplayApiPreference;
 use glutin::{
     config::{ConfigTemplateBuilder, GetGlConfig, GlConfig},
-    context::{ContextAttributesBuilder, PossiblyCurrentContext},
+    context::{ContextApi, ContextAttributesBuilder, PossiblyCurrentContext},
     display::{Display, GetGlDisplay},
     prelude::{GlDisplay, NotCurrentGlContext, PossiblyCurrentGlContext},
     surface::{GlSurface, SurfaceAttributesBuilder, WindowSurface},
@@ -67,6 +67,11 @@ impl OpenGLBackend {
         };
 
         let gl_context_attrs = ContextAttributesBuilder::new().build(Some(raw_window_handle));
+
+        let fallback_context_attributes = ContextAttributesBuilder::new()
+            .with_context_api(ContextApi::Gles(None))
+            .build(Some(raw_window_handle));
+
         let gl_surface_attrs = SurfaceAttributesBuilder::<WindowSurface>::new().build(
             raw_window_handle,
             NonZeroU32::new(width).expect("width should be a positive value"),
@@ -76,7 +81,11 @@ impl OpenGLBackend {
         let gl_not_current_context = unsafe {
             gl_display
                 .create_context(&gl_config, &gl_context_attrs)
-                .unwrap()
+                .unwrap_or_else(|_| {
+                    gl_display
+                        .create_context(&gl_config, &fallback_context_attributes)
+                        .expect("failed to create context")
+                })
         };
 
         let gl_surface = unsafe {
